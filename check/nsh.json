@@ -1,0 +1,11 @@
+{
+  "name": "nsh-appicon-check",
+  "id": "io.github.hisea.nsh-appicon-check",
+  "version": "0.1.0",
+  "build": 1,
+  "dependencies": {
+    "nsh-appicon": {
+      "path": ".."
+    }
+  }
+}
