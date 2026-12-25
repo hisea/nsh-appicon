@@ -4,14 +4,14 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/hisea/nsh-appicon"
-description = "The app's icon for Native Shell apps: on macOS the Dock and the app switcher show the image it is given, on iOS the system shows one of the app's alternate icons."
+description = "The app's icon for Native Shell apps: on macOS the Dock and the app switcher show the image it is given, on iOS and Android the system shows one of the app's alternate icons."
 keywords = ["nshm"]
 
 # A crate of its own, not part of a parent workspace.
 [workspace]
 
 [dependencies]
-nsh-core = "0.10.1"
+nsh-core = ">=0.10.1, <0.12"
 tokio = { version = "1", features = ["sync"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -24,6 +24,10 @@ block2 = "0.6"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSError", "NSString"] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "UIApplication", "UIResponder"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk-context = "0.1.1"
+nsh-platform-android = { version = ">=0.10.1, <0.12", default-features = false }
 
 # It runs on the process's main thread, the only one AppKit takes an icon on,
 # so it brings its own `main` in place of the test harness.
