@@ -1,11 +1,12 @@
 //! The app's icon, for Native Shell apps. nsh sets the icon once, from
 //! `nsh.json`, and has no call that changes it: on macOS the running app is
-//! given a picture, on iOS the system is asked for one of the app's alternate
-//! icons. TSX imports the module as `nsh-appicon`; its TypeScript declarations
+//! given a picture, on iOS and Android the system is asked for one of the
+//! app's alternate icons. TSX imports the module as `nsh-appicon`; its TypeScript declarations
 //! are generated from these signatures into `.nsh/types/nsh-appicon.d.ts`.
 
 pub mod alternate;
 pub mod icon;
+pub mod name;
 
 use nsh_core::prelude::*;
 use tokio::sync::oneshot;
@@ -16,7 +17,7 @@ fn native(registry: &mut Registry) {
     registry.module::<AppIcon>();
 }
 
-/// The app's icon: the Dock's and the app switcher's on macOS, the home screen's on iOS.
+/// The app's icon: the Dock's and the app switcher's on macOS, the home screen's on iOS and Android.
 #[module]
 pub struct AppIcon;
 
@@ -32,7 +33,7 @@ impl AppIcon {
             .map_err(String::from)
     }
 
-    /// iOS: the name of the alternate icon the system shows, `null` for the
+    /// iOS and Android: the name of the alternate icon the system shows, `null` for the
     /// app's own. Rejects with a fixed text elsewhere.
     pub async fn chosen() -> Result<Option<String>, String> {
         run_on_main_thread(alternate::chosen)
@@ -41,9 +42,10 @@ impl AppIcon {
             .map_err(String::from)
     }
 
-    /// iOS: makes the alternate icon `name` the app's, `null` its own. Resolves
+    /// iOS and Android: makes the alternate icon `name` the app's, `null` its own. Resolves
     /// when the system has changed it; rejects with a fixed text when the system
-    /// refuses, and the icon shown stays then. iOS tells the person itself.
+    /// refuses, and the icon shown stays then. iOS tells the person itself. On
+    /// Android the change from the app's own icon shows once the person leaves the app.
     pub async fn choose(name: Option<String>) -> Result<(), String> {
         let (answer, told) = oneshot::channel();
         run_on_main_thread(move || {
