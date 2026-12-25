@@ -1,3 +1,4 @@
 target/
 check/.nsh/
 check/target/
+tool/target/

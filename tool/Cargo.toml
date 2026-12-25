@@ -1,0 +1,20 @@
+[package]
+name = "nsh-appicon-pack"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/hisea/nsh-appicon"
+description = "Packages a Native Shell app with alternate icons, for nsh-appicon to choose from on iOS and Android."
+
+# A program of its own: an app that links the module builds none of this.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+nsh-core = "0.11"
+plist = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+zip = { version = "2", default-features = false }

@@ -1,8 +1,12 @@
-//! `UIApplication`'s alternate icon: the icons an app is packaged with besides its own, by name.
+//! The icons an app is packaged with besides its own, by name: `UIApplication`'s alternate icons on iOS, aliases of the
+//! app's activity on Android.
 
-/// Not iOS, or not on its main thread.
+#[cfg(target_os = "android")]
+mod android;
+
+/// Neither iOS nor Android, or not on the main thread.
 pub const UNAVAILABLE: &str = "the app's icon cannot be changed here";
-/// The system did not take the name: the app has no such icon, or iOS refused the change.
+/// The system did not take the name: the app has no such icon, or the system refused the change.
 pub const REFUSED: &str = "the system refused the icon";
 
 /// What the system says once it has changed the icon, or has not.
@@ -44,24 +48,38 @@ fn application() -> Result<objc2::rc::Retained<objc2_ui_kit::UIApplication>, &'s
     Ok(objc2_ui_kit::UIApplication::sharedApplication(main_thread))
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(target_os = "android")]
+pub fn chosen() -> Result<Option<String>, &'static str> {
+    android::chosen().map_err(|_| UNAVAILABLE)
+}
+
+/// Shows the icon of this name (`None`: the app's own). `done` is told once.
+#[cfg(target_os = "android")]
+pub fn choose(name: Option<&str>, done: Done) {
+    done(match android::choose(name) {
+        Ok(true) => Ok(()),
+        Ok(false) | Err(_) => Err(REFUSED),
+    });
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub fn chosen() -> Result<Option<String>, &'static str> {
     Err(UNAVAILABLE)
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub fn choose(_name: Option<&str>, done: Done) {
     done(Err(UNAVAILABLE));
 }
 
-#[cfg(all(test, not(target_os = "ios")))]
+#[cfg(all(test, not(any(target_os = "ios", target_os = "android"))))]
 mod tests {
     use std::{cell::RefCell, rc::Rc};
 
     use super::*;
 
     #[test]
-    fn only_ios_has_alternate_icons() {
+    fn a_desktop_has_no_alternate_icons() {
         assert_eq!(chosen(), Err(UNAVAILABLE));
         let told = Rc::new(RefCell::new(Vec::new()));
         let heard = Rc::clone(&told);
